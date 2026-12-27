@@ -1,0 +1,6 @@
+# 编译产物与临时文件
+*.exe
+*.pdb
+*.log
+.DS_Store
+Thumbs.db
