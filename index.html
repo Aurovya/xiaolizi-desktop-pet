@@ -12,11 +12,11 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
 #field{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation}
 #pet{position:absolute;left:0;top:0;width:min(36vh,56vw,260px);width:min(36dvh,56vw,260px);
   aspect-ratio:256/248;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;
-  -webkit-touch-callout:none;outline-offset:-10px;border-radius:42%;will-change:transform;transition:width .18s ease}
+  -webkit-touch-callout:none;outline:none;border-radius:42%;will-change:transform;transition:width .18s ease}
 #pet.size-mini{width:min(24dvh,38vw,160px)}
 #pet.size-std{width:min(36dvh,56vw,260px)}
 #pet.size-lg{width:min(48dvh,72vw,360px)}
-#pet:focus-visible{outline:2px dashed #dc6c20}
+#pet:focus,#pet:focus-visible{outline:none}
 #pet.drag{cursor:grabbing}
 #actor{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
 .orange{fill:#ff7929}.milk{fill:#fff3d8}.ink{fill:#422619}
@@ -78,7 +78,7 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
                 <use class="orange" href="#tailShape"/>
                 <path class="milk" clip-path="url(#stripe)" d="M178 113 Q194 146 241 141 L240 164 Q194 170 169 138Z"/>
                 <path id="swish" class="line hot" stroke-width="4" d="M211 86Q222 80 233 80M213 76L222 72"/>
-                <path id="fluffLines" class="line hot" stroke-width="3.6" d="M238 92L249 84M245 112L258 109M242 136L255 141M195 86L191 74"/>
+                <path id="fluffLines" class="line hot" stroke-width="3.4" d="M234 94L243 87M240 112L250 110M238 134L248 138M195 86L191 75"/>
               </g>
             </g>
             <g id="body">
@@ -148,14 +148,14 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
             <ellipse id="nsR" fill="#fff9ee"/>
           </g>
           <g id="balloonFx">
-            <line id="balStr" stroke="#e5b48a" stroke-width="2" stroke-linecap="round"/>
-            <ellipse id="balBody" rx="17" ry="20" fill="#ff7466" stroke="#422619" stroke-width="1.8"/>
-            <ellipse id="balShine" rx="4.2" ry="6.2" class="milk"/>
+            <line id="balStr" stroke="#e5b48a" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse id="balBody" rx="13" ry="15.5" fill="#ff7466" stroke="#422619" stroke-width="1.6"/>
+            <ellipse id="balShine" rx="3.2" ry="4.8" class="milk"/>
             <path id="balKnot" fill="#ff7466"/>
           </g>
           <g id="spinWind" fill="none" stroke-linecap="round">
-            <path d="M-58 0 A58 58 0 0 1 0 -58 M58 0 A58 58 0 0 1 0 58" stroke="#ffc857" stroke-width="3.8"/>
-            <path d="M-46 28 A54 54 0 0 1 -28 -46" stroke="#ff7929" stroke-width="3.2"/>
+            <path d="M-50 0 A50 50 0 0 1 0 -50 M50 0 A50 50 0 0 1 0 50" stroke="#ffc857" stroke-width="3.6"/>
+            <path d="M-40 24 A46 46 0 0 1 -24 -40" stroke="#ff7929" stroke-width="3"/>
           </g>
           <g id="peekRays"></g>
           <g id="shockFx">
@@ -270,7 +270,15 @@ const duration = {
   dance:3.2,sing:3.0,magic:3.0,ninja:2.4,float:3.2,spin:1.9,peekaboo:2.3,shock:2.4,
   tea:3.4,reading:4.0,crown:3.0,firework:2.8
 };
-const randomPool = ['dance','sing','magic','ninja','float','spin','peekaboo','shock','tea','reading','crown','firework','celebrate','dig','ball','fluffTail','stretch','storeNut'];
+const allActions = [
+  'feed','petting','jump','celebrate','work','sleep',
+  'wave','love','leftEar','rightEar','tail','chin',
+  'blush','storeNut','puff','sulk',
+  'fluffTail','dig','sneeze','yawn','dizzy','melt','stretch','ball',
+  'dance','sing','magic','ninja','float','spin',
+  'peekaboo','shock','tea','reading','crown','firework'
+];
+const idleDuration = { work: 5.0, sleep: 12.0 };
 const SVGNS = 'http://www.w3.org/2000/svg';
 const confettiColors = ['#ff7929','#ffc857','#ff7466','#fff3d8','#7cd49a'];
 const noteColors = ['#ff7929','#ff7466','#ffc857','#b47bff'];
@@ -323,8 +331,7 @@ for (let b = 0; b < 3; b++) {
   }
 }
 const restingShape=$('bodyShape').getAttribute('d');
-let start=0,end=0,next=0,lastHover=-5,mode='',lastTap=-1,count=0;
-let lastFeedEnd=-10,lastEarTime=-10,yawnThenSleep=false;
+let start=0,end=0,next=0,mode='',lastRandomIdx=-1;
 let posX=0,posY=0,w,h,fw,fh,lowY,limitY,peekSide=0;
 let press=null,hold,look=null,gx=0,gy=0,previous=0;
 let lastDragX=0,lastDragDir=0,dragFlipCount=0,lastFlipTime=-10;
@@ -351,21 +358,20 @@ function layout(center=false) {
   else { peekSide=0; place(relativeX*(fw-w),lowY+relativeY*(limitY-lowY)); }
 }
 function play(name,seconds=duration[name]) {
-  yawnThenSleep=false;
   mode=pet.dataset.mood=name;
   start=now(); end=start+seconds;
-  next=start+18+Math.floor(Math.random()*16);
+  next=start+10+Math.floor(Math.random()*11);
   render(start);
 }
+function playRandomAction() {
+  let idx=Math.floor(Math.random()*allActions.length);
+  if(allActions.length>1 && idx===lastRandomIdx) idx=(idx+1+Math.floor(Math.random()*(allActions.length-1)))%allActions.length;
+  lastRandomIdx=idx;
+  const name=allActions[idx];
+  play(name, idleDuration[name] ?? duration[name]);
+}
 function feedAction() {
-  const t=now();
-  if(t-lastFeedEnd<6){
-    lastFeedEnd=-10;
-    play('storeNut');
-  } else {
-    play('feed');
-    lastFeedEnd=t+duration.feed;
-  }
+  play('feed');
 }
 function earShape(ear,fold,droop) {
   let shape=restingShape;
@@ -398,18 +404,8 @@ function hitPart(e){
   return 'love';
 }
 function tap(part='love'){
-  const t=now();
-  count=t-lastTap<.5?count+1:1;
-  lastTap=t;
-  if(mode==='sulk' && count===1){ play('puff'); return; }
-  if(count>=4) play('sulk');
-  else if(count>=2) play('jump');
-  else if(part==='leftEar' || part==='rightEar'){
-    if(t-lastEarTime<2.6){ lastEarTime=-10; play('blush'); }
-    else { lastEarTime=t; play(part); }
-  } else play(part);
+  play(part);
 }
-function resetTaps(){count=0;lastTap=-1}
 function checkPeekEdge(){
   if(posX<=6) peekSide=-1;
   else if(posX+w>=fw-6) peekSide=1;
@@ -439,7 +435,7 @@ ctx.addEventListener('click',e=>{
   const act=btn.dataset.action;
   closeCtx();
   if(act==='feed') feedAction();
-  else if(act==='random') play(randomPool[Math.floor(Math.random()*randomPool.length)]);
+  else if(act==='random') playRandomAction();
   else if(act==='sleep') play(mode==='sleep'?'wave':'sleep',mode==='sleep'?1.4:Infinity);
   else if(act==='home'){ home(); play('wave'); }
   else if(Object.hasOwn(duration,act)) play(act);
@@ -458,7 +454,6 @@ pet.addEventListener('pointerdown',e=>{
   hold=setTimeout(()=>{
     if(!press||press.drag) return;
     press.held=true;
-    resetTaps();
     if(byMouth)feedAction();
     else play('petting',Infinity);
   },500);
@@ -468,7 +463,7 @@ function drag(e){
   const dx=e.clientX-press.x,dy=e.clientY-press.y;
   if(!press.drag && Math.hypot(dx,dy)<(e.pointerType==='touch'?9:4))return;
   if(!press.drag){
-    clearTimeout(hold);resetTaps();press.drag=true;peekSide=0;
+    clearTimeout(hold);press.drag=true;peekSide=0;
     pet.classList.add('drag');
     if(mode==='feed')play('idle');
   }
@@ -505,7 +500,7 @@ for(const type of ['pointercancel','lostpointercapture'])pet.addEventListener(ty
 pet.addEventListener('contextmenu',e=>{e.preventDefault();openCtx(e.clientX,e.clientY)});
 pet.addEventListener('wheel',e=>{e.preventDefault();play(e.deltaY<0?'float':'melt')},{passive:false});
 pet.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType)tap()});
-pet.addEventListener('keydown',e=>{
+window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeCtx();return}
   const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(arrows[e.key]){
@@ -521,7 +516,7 @@ pet.addEventListener('keydown',e=>{
   else if(k==='f') feedAction();
   else if(k==='p') play('petting');
   else if(k==='c') play('celebrate');
-  else if(k==='r') play(randomPool[Math.floor(Math.random()*randomPool.length)]);
+  else if(k==='r') playRandomAction();
   else if(k==='d') play('dance');
   else if(k==='m') play('magic');
   else if(k==='n') play('ninja');
@@ -537,33 +532,13 @@ field.addEventListener('pointermove',e=>{
 });
 field.addEventListener('pointerleave',()=>look=null);
 pet.addEventListener('pointerenter',e=>{
-  lastHover=now();
   if(mode==='sleep'&&isFinite(end)&&e.pointerType==='mouse')play('wave',1.25);
 });
 window.addEventListener('resize',()=>{closeCtx();layout()});
 window.addEventListener('blur',()=>{look=null;closeCtx();if(press)finish({pointerId:press.id},true)});
 
-function pickIdleAction(t){
-  const roll=Math.floor(Math.random()*18);
-  if(roll===0 && t-lastHover>65 && !pet.matches(':hover')){
-    play('yawn'); yawnThenSleep=true;
-  } else if(roll<=1) play('work',5.5);
-  else if(roll===2) play('wave');
-  else if(roll===3) play('stretch');
-  else if(roll===4) play('sneeze');
-  else if(roll===5) play('yawn');
-  else if(roll===6) play('dig');
-  else if(roll===7) play('melt');
-  else if(roll===8) play('fluffTail');
-  else if(roll===9) play('dance');
-  else if(roll===10) play('sing');
-  else if(roll===11) play('magic');
-  else if(roll===12) play('float');
-  else if(roll===13) play('peekaboo');
-  else if(roll===14) play('tea');
-  else if(roll===15) play('reading');
-  else if(roll===16) play('crown');
-  else play('firework');
+function pickIdleAction(){
+  playRandomAction();
 }
 
 function render(t){
@@ -659,12 +634,12 @@ function render(t){
     if(ninjaPeek) shiftX+=26;
   }
   if(flt>0){
-    shiftY-=flt*(34+5.5*motion*sin(age*3.8));
-    shiftX+=flt*9*motion*sin(age*2.4);
+    shiftY-=flt*(16+3.5*motion*sin(age*3.8));
+    shiftX+=flt*8*motion*sin(age*2.4);
   }
   if(isSpin){
     if(age<.24) squash+=.20*sin(PI*clamp(age/.24));
-    else if(age<1.29) jump+=1.02*4*spinProg*(1-spinProg);
+    else if(age<1.29) jump+=.62*4*spinProg*(1-spinProg);
     else if(age<1.55) squash+=.14*sin(PI*clamp((age-1.29)/.26));
   }
   if(isPeekaboo){
@@ -727,7 +702,7 @@ function render(t){
   const surprised=(isSneeze&&age>=1.15&&age<1.38)||(fluff>.3&&age<.6);
   const meltOn=melt>.35;
   const back=sulk>=.5-1e-12, angry=sulk>.5+1e-12;
-  const bodyScale=isBall?max(0,1-ball):(isNinja?max(0,1-ninjaHide):1);
+  const bodyScale=isBall?max(0,1-ball):(isNinja?max(0,1-ninjaHide):(isSpin&&age>=.24&&age<=1.29?1-.14*sin(spinProg*PI):1));
   const spinAngle=isSpin&&age>=.24&&age<=1.29?ease(spinProg)*720*motion:0;
 
   let x=0,y=0;
@@ -747,7 +722,7 @@ function render(t){
     move('spinWrap',spinAngle?rotate(spinAngle,108,152):'');
     const tailAngle=2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7+stretch*-20-fluff*14+celebrate*10*motion*sin(age*14)+dance*18*motion*sin(age*9.5)+crown*(-12+8*motion*sin(age*6))-shock*16;
     move('tail',rotate(tailAngle*(1-wag)+wag*(-2+motion*14*sin(age*14)),158-wag*17,187+wag*7));
-    move('tailPuff',effFluff>0?scale(1+effFluff*.30,1+effFluff*.34,160,185):'');
+    move('tailPuff',effFluff>0?scale(1+effFluff*.16,1+effFluff*.22,160,185):'');
     move('body',scale(1-breath*.5+squash*.32+sleep*.06,1+breath-sleep*.31+.04*love*sin(age*10)*motion,108,202)+rotate(gx*3.8-love*8+rock+tilt,108,164));
     show('face',!back);show('back',back);show('ninjaBand',ninjaPeek);
     const faceX=gx*11+work*sin(t*4)*5*motion+wag*13+ear*f*4+(isStore&&storeCheeks>.2?12*motion*sin(age*3.4):0)+(blush>0?7:0)+reading*6*motion*sin(age*2.2)+dance*5*motion*sin(age*4.75);
@@ -921,9 +896,9 @@ function render(t){
       const delay=(i%3)*.08, cp=clamp((age-delay)/1.9);
       if(cp<=0||cp>=1){ node.style.display='none'; return; }
       node.style.display='';
-      const spread=(i-4.5)*24;
-      const px=108+spread*(.25+cp*.95)+sin(cp*8+i)*10;
-      const py=62-58*sin(cp*PI*.78)+cp*cp*155;
+      const spread=(i-4.5)*20;
+      const px=108+spread*(.25+cp*.92)+sin(cp*8+i)*8;
+      const py=66-48*sin(cp*PI*.78)+cp*cp*145;
       node.style.opacity=1-ease((cp-.65)/.35);
       node.setAttribute('transform',translate(px,py)+rotate(age*(i%2===0?220:-200)+i*35));
     });
@@ -994,13 +969,13 @@ function render(t){
   // 5. 气球漂浮
   show('balloonFx',flt>.02);
   if(flt>.02){
-    const bx0=108+shiftX, by0=76+shiftY, balX=bx0+8*motion*sin(age*3.1), balY=by0-46;
+    const bx0=108+shiftX, by0=76+shiftY, balX=bx0+7*motion*sin(age*3.1), balY=by0-30;
     opacity('balloonFx',flt);
     $('balStr').setAttribute('x1',bx0); $('balStr').setAttribute('y1',by0);
-    $('balStr').setAttribute('x2',balX); $('balStr').setAttribute('y2',balY+18);
+    $('balStr').setAttribute('x2',balX); $('balStr').setAttribute('y2',balY+14);
     $('balBody').setAttribute('cx',balX); $('balBody').setAttribute('cy',balY);
-    $('balShine').setAttribute('cx',balX-5); $('balShine').setAttribute('cy',balY-6);
-    $('balKnot').setAttribute('d','M'+(balX-3)+' '+(balY+20)+' l3 -3 l3 3Z');
+    $('balShine').setAttribute('cx',balX-3.8); $('balShine').setAttribute('cy',balY-4.5);
+    $('balKnot').setAttribute('d','M'+(balX-2.6)+' '+(balY+15.5)+' l2.6 -2.6 l2.6 2.6Z');
   }
   // 6. 旋风空翻速度弧线
   show('spinWind',isSpin&&age>=.24&&age<=1.29);
@@ -1025,7 +1000,7 @@ function render(t){
     move('shockBang',translate(184,58+3*motion*sin(age*24)));
     const gp=clamp(age/1.8);
     opacity('shockGhost',.78*(1-gp*.35));
-    move('shockGhost',translate(114+10*motion*sin(age*5),78-gp*48)+' scale(.88)');
+    move('shockGhost',translate(114+10*motion*sin(age*5),74-gp*38)+' scale(.85)');
   }
   // 9. 喝奶茶
   show('teaFx',tea>.05);
@@ -1042,18 +1017,18 @@ function render(t){
   // 11. 加冕皇冠
   show('crownFx',crown>.05);
   if(crown>.05){
-    const drop=(1-ease(age/.35))*34;
+    const drop=(1-ease(age/.35))*24;
     opacity('crownFx',crown);
-    move('crownFx',translate(108+shiftX,62-drop+3*motion*sin(age*4))+rotate(-4+3*motion*sin(age*3.2)));
-    move('crownStar',translate(32,-12)+' scale('+(.55+.18*motion*sin(age*10))+')');
+    move('crownFx',translate(108+shiftX,66-drop+3*motion*sin(age*4))+rotate(-4+3*motion*sin(age*3.2)));
+    move('crownStar',translate(30,-10)+' scale('+(.55+.18*motion*sin(age*10))+')');
   }
   // 12. 烟花许愿
   show('fireworksFx',isFirework);
   if(isFirework){
-    const fx=[54,114,178], fy=[56,36,58], fd=[0,.42,.82];
+    const fx=[54,114,178], fy=[58,44,58], fd=[0,.42,.82];
     for(let b=0;b<3;b++){
       const bp=clamp((age-fd[b])/1.15);
-      const rad=8+ease(bp)*34, fa=1-ease((bp-.55)/.45);
+      const rad=6+ease(bp)*28, fa=1-ease((bp-.55)/.45);
       for(let i=0;i<8;i++){
         const l=fwLines[b*8+i];
         if(bp<=0||bp>=1){ l.style.display='none'; continue; }
@@ -1061,9 +1036,9 @@ function render(t){
         l.style.opacity=fa;
         const ang=i*(PI/4)+b*.35;
         l.setAttribute('x1',fx[b]+cos(ang)*(rad*.45));
-        l.setAttribute('y1',fy[b]+sin(ang)*(rad*.45)+bp*bp*12);
+        l.setAttribute('y1',fy[b]+sin(ang)*(rad*.45)+bp*bp*10);
         l.setAttribute('x2',fx[b]+cos(ang)*rad);
-        l.setAttribute('y2',fy[b]+sin(ang)*rad+bp*bp*16);
+        l.setAttribute('y2',fy[b]+sin(ang)*rad+bp*bp*14);
       }
     }
   }
@@ -1071,11 +1046,10 @@ function render(t){
 function animate(){
   const t=now();
   if(t>=end){
-    if(mode==='yawn' && yawnThenSleep) play('sleep',21);
-    else play('idle');
+    play('idle');
   }
   if(mode==='idle'&&t>=next&&!press&&!ctx.classList.contains('open')&&!reduce.matches&&peekSide===0){
-    pickIdleAction(t);
+    pickIdleAction();
   }
   if(peekSide!==0 && (!press || !press.drag)){
     const hide=pet.matches(':hover')||ctx.classList.contains('open')?w*.12:w*.40;
