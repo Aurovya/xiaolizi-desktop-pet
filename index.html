@@ -50,6 +50,7 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
             <g id="tail">
               <use class="orange" href="#tailShape"/>
               <path class="milk" clip-path="url(#stripe)" d="M178 113 Q194 146 241 141 L240 164 Q194 170 169 138Z"/>
+              <path id="swish" class="line hot" stroke-width="4" d="M211 86Q222 80 233 80M213 76L222 72"/>
             </g>
             <g id="body">
               <use class="orange" href="#bodyShape"/>
@@ -59,6 +60,7 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
                   <g transform="translate(108 148)">
                     <g class="ink" id="eyes"><ellipse cx="-30" rx="6.3" ry="6.8"/><ellipse cx="30" rx="6.3" ry="6.8"/></g>
                     <path id="closed" class="line" stroke-width="5.4"/>
+                    <path id="wink" class="line" stroke-width="5.4" d="M-7 1Q0 -10 7 1"/>
                     <path id="smile" d="M-5 7 Q0 13 5 7" stroke-width="3.8" class="line"/>
                     <path id="grin" class="ink" d="M-7 6 Q0 8 7 6 Q6 16 0 16 Q-6 16 -7 6Z"/>
                     <ellipse id="mouth" class="ink" cy="10" rx="3.2" ry="3"/>
@@ -67,6 +69,8 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
                 <path class="milk" id="back" d="M86 65 L92 91 Q96 99 101 90 L110 74 L119 90 Q124 98 128 91 L134 65Z"/>
                 <g class="milk" id="dots"><circle cx="94"/><circle cx="108"/><circle cx="122"/></g>
               </g>
+              <path id="flick" class="line hot" stroke-width="4" d="M24 68L33 72M33 51L40 60"/>
+              <path id="tickle" class="line hot" stroke-width="4" d="M86 211L82 218M104 213V222M122 211L126 218"/>
             </g>
           </g>
           <use class="orange" id="heart" href="#loveShape"/>
@@ -93,7 +97,8 @@ const move = (id,tr) => $(id).setAttribute('transform',tr);
 const scale = (sx,sy,x,y) => 'translate('+x+' '+y+') scale('+sx+' '+sy+') translate('+(-x)+' '+(-y)+')';
 const translate = (x,y) => 'translate('+x+' '+y+')';
 const rotate = (a,x=0,y=0) => ' rotate('+a+' '+x+' '+y+')';
-const duration = {idle:Infinity,wave:1.6,love:1.45,jump:1.05,sulk:2.7,work:8,sleep:Infinity,petting:2.1,feed:2.35};
+const duration = {idle:Infinity,wave:1.6,love:1.45,jump:1.05,sulk:2.7,work:8,sleep:Infinity,petting:2.1,feed:2.35,leftEar:1.15,rightEar:1.15,tail:1.65,chin:2};
+const restingShape=$('bodyShape').getAttribute('d');
 let start=0,end=0,next=0,lastHover=-5,mode='',lastTap=-1,count=0;
 let posX=0,posY=0,w,h,fw,fh,limitY,lowY;
 let press=null,hold,look=null,gx=0,gy=0,previous=0;
@@ -122,17 +127,29 @@ function play(name,seconds=duration[name]) {
   next=start+16+Math.floor(Math.random()*14);
   render(start);
 }
-function tap(){
+function hitPart(e){
+  const point=new DOMPoint(e.clientX,e.clientY);
+  const body=point.matrixTransform($('body').getScreenCTM().inverse());
+  if($('bodyShape').isPointInFill(body)){
+    if(body.y<99 && body.x<86)return 'leftEar';
+    if(body.y<99 && body.x>129)return 'rightEar';
+    if(body.y>=174 && abs(body.x-108)<=37)return 'chin';
+  }else if($('tailShape').isPointInFill(point.matrixTransform($('tail').getScreenCTM().inverse()))){
+    return 'tail';
+  }
+  return 'love';
+}
+function tap(part='love'){
   const t=now();
   count=t-lastTap<.5?count+1:1;
   lastTap=t;
-  play(count>=4?'sulk':count>=2?'jump':'love');
+  play(count>=4?'sulk':count>=2?'jump':part);
 }
 function resetTaps(){count=0;lastTap=-1}
 pet.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||press) return;
   pet.setPointerCapture(e.pointerId);
-  press={id:e.pointerId,x:e.clientX,y:e.clientY,left:posX,top:posY,drag:false,held:false};
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,left:posX,top:posY,drag:false,held:false,part:hitPart(e)};
   const x=(e.clientX-posX)/w,y=(e.clientY-posY)/h;
   const byMouth=x>.18&&x<.61&&y>.54&&y<.84;
   hold=setTimeout(()=>{
@@ -159,10 +176,10 @@ function finish(e,cancel){
   if(!press||press.id!==e.pointerId)return;
   if(!cancel)drag(e);
   clearTimeout(hold);
-  const {held,drag:moved}=press;
+  const {held,drag:moved,part}=press;
   press=null;pet.classList.remove('drag');
   if(held && mode==='petting')end=now()+.65;
-  else if(!cancel&&!moved&&!held)tap();
+  else if(!cancel&&!moved&&!held)tap(part);
 }
 pet.addEventListener('pointerup',e=>finish(e,false));
 for(const type of ['pointercancel','lostpointercapture'])pet.addEventListener(type,e=>finish(e,true));
@@ -197,14 +214,31 @@ function render(t){
   const wave=mode==='wave'?f:0,sulk=mode==='sulk'?f:0,hug=mode==='petting'?f:0;
   const feed=mode==='feed', chew=feed?ease((age-.62)*6)*ease((1.85-age)*4):0;
   const motion=reduce.matches?0:1;
+  const ear=mode==='leftEar'?-1:mode==='rightEar'?1:0;
+  const chin=mode==='chin'?f:0, wag=mode==='tail'?f:0;
+  const twitch=ear?f*(motion?Math.pow(sin(clamp(age/.84)*2*PI),2):.55):0;
+  const tilt=ear*f*(4+motion*3*sin(age*10))+motion*chin*4*sin(age*9)-wag*4;
+  const fold=19*twitch;
+  if(ear){
+    const shape=ear<0
+      ?restingShape.replace('42 61 53 58 Q61 54','42 '+(61+fold)+' '+(53-fold*.45)+' '+(58+fold)+' Q61 '+(54+fold))
+      :restingShape.replace('154 54 162 58 Q173 61','154 '+(54+fold)+' '+(162+fold*.45)+' '+(58+fold)+' Q173 '+(61+fold));
+    $('bodyShape').setAttribute('d',shape);
+  }else if($('bodyShape').getAttribute('d')!==restingShape)$('bodyShape').setAttribute('d',restingShape);
+  show('flick',twitch>.1);
+  if(ear)move('flick',translate(ear>0?215:0,fold*.35)+' scale('+(-ear)+' 1)');
+  show('swish',wag>.25);
+  show('tickle',chin>.2);
+  if(chin)move('tickle',translate(4+motion*6*sin(age*18),0));
   const k=mode==='jump'?clamp((age-.15)/.59):0, jump=4*k*(1-k);
   let squash=mode==='jump'?.16*sin(PI*clamp(age/.15))+.12*sin(PI*clamp((age-.74)/.21))-.04*jump:0;
   squash+=motion*(hug*(.045+.03*sin(age*9))+.036*chew*sin(age*21));
+  squash+=motion*(.035*wag*sin(age*13)-chin*(.048+.025*sin(age*16)));
   const blink=motion*max(0,1-abs((t+.8)%4.1-2.05)/.125);
   const breath=motion*(sin(t*2.6)*.016+sleep*.035*sin(t*2));
   const squeeze=1-abs(2*sulk-1);
   const rock=motion*(wave*sin(10*age)*6+hug*sin(age*5)*5);
-  const smile=love>.3||jump>.25||wave>.25||hug>.25||chew>.1||(feed&&age>1.7&&f>.25);
+  const smile=love>.3||jump>.25||wave>.25||hug>.25||chew>.1||(feed&&age>1.7&&f>.25)||chin>.24||(wag>.25&&age>.63);
   const sleepy=sleep>.4;
   const eating=feed&&age>.42&&age<1.8;
   const back=sulk>=.5-1e-12, angry=sulk>.5+1e-12;
@@ -217,10 +251,16 @@ function render(t){
   const smooth=1-Math.exp(-13*max(0,t-previous));
   gx+=(x-gx)*smooth;gy+=(y-gy)*smooth;
   move('whole',translate(0,-jump*(motion?39:5))+scale(1+squash*.29-squeeze*.5+sleep*.025,1-squash,108,202));
-  move('tail',rotate(2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7,158,187));
-  move('body',scale(1-breath*.5+squash*.32+sleep*.06,1+breath-sleep*.31+.04*love*sin(age*10)*motion,108,202)+rotate(gx*3.8-love*8+rock,108,164));
+  const tailAngle=2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7;
+  move('tail',rotate(tailAngle*(1-wag)+wag*(-2+motion*14*sin(age*14)),158-wag*17,187+wag*7));
+  move('body',scale(1-breath*.5+squash*.32+sleep*.06,1+breath-sleep*.31+.04*love*sin(age*10)*motion,108,202)+rotate(gx*3.8-love*8+rock+tilt,108,164));
   show('face',!back);show('back',back);
-  move('face',translate(gx*11+work*sin(t*4)*5*motion,gy*7));
+  move('face',translate(gx*11+work*sin(t*4)*5*motion+wag*13+ear*f*4,gy*7-chin*13));
+  const wink=ear!==0&&f>.32&&age<.83;
+  show('wink',wink);
+  if(wink)move('wink',translate(ear*30,0));
+  $('eyes').firstElementChild.style.display=wink&&ear<0?'none':'';
+  $('eyes').lastElementChild.style.display=wink&&ear>0?'none':'';
   show('eyes',!smile&&!sleepy);show('closed',smile||sleepy);
   move('eyes','scale(1 '+(1-blink*5.2/6.8)+')');
   $('closed').setAttribute('stroke-width',sleepy?5:5.4);
@@ -233,7 +273,8 @@ function render(t){
   if(work) [...$('dots').children].forEach((dot,i)=>{
     dot.setAttribute('cy',103-6*motion*max(0,sin(6*t-(i-1)*1.2)));dot.setAttribute('r',4.5*work);
   });
-  show('heart',love+hug>0);show('extra',hug>0);
+  show('heart',love+hug+chin>0);show('extra',hug>0);
+  if(chin)move('heart',translate(189,74-motion*age*17)+' scale('+chin*.76+') rotate(14)');
   if(love||hug)move('heart',translate(181+6*motion*sin(5*age),67-motion*(love?age*24:sin(age*5)*5))+' scale('+(love+hug)+') rotate(14)');
   if(hug) move('extra',translate(31,63+motion*sin(age*6)*5)+' scale('+hug*.73+') rotate(-16)');
   show('zzz',sleep>0);
