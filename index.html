@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一只会打盹、偶尔还会闹点小脾气的小松鼠。">
+<title>小栗子</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff7929' d='M3 19Q3 -2 14 9H26Q37 -2 37 19Q40 36 20 36T3 19'/%3E%3Cpath fill='%23fff3d8' d='M3 24Q12 15 20 21Q28 15 37 24Q37 36 20 36T3 24'/%3E%3Ccircle cx='13' cy='25' r='2'/%3E%3Ccircle cx='27' cy='25' r='2'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#field{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation}
+#pet{position:absolute;left:0;top:0;width:min(52vh,74vw,424px);width:min(52dvh,74vw,424px);
+  aspect-ratio:256/248;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;
+  -webkit-touch-callout:none;outline-offset:-10px;border-radius:42%;will-change:transform}
+#pet:focus-visible{outline:2px dashed #dc6c20}
+#pet.drag{cursor:grabbing}
+#actor{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
+.orange{fill:#ff7929}.milk{fill:#fff3d8}.ink{fill:#422619}
+.line{fill:none;stroke:#422619;stroke-linecap:round;stroke-linejoin:round}
+.hot{stroke:#ff7929}
+@media (color-gamut:p3) {
+  .orange{fill:color(display-p3 1.038421 .473055 .164211)}
+  .milk{fill:color(display-p3 1.006970 .955388 .846705)}
+  .ink{fill:color(display-p3 .268099 .149073 .098221)}
+  .line{stroke:color(display-p3 .268099 .149073 .098221)}
+  .hot{stroke:color(display-p3 1.038421 .473055 .164211)}
+}
+</style>
+</head>
+<body>
+<main id="field">
+  <button id="pet" aria-label="小栗子">
+      <svg id="actor" viewBox="0 0 256 248" aria-hidden="true">
+        <defs>
+      <symbol id="nut" viewBox="0 0 40 40">
+        <path d="M20 2C17 9 3 10 2 24Q1 37 20 37Q39 37 38 24C37 10 24 10 20 2Z" fill="#A64B26" stroke="#642F1C" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M23 7C35 18 29 31 12 32Q36 39 37 25C37 16 30 12 23 7Z" fill="#80351F"/>
+        <path d="M4 28C10 23 28 22 36 28Q34 36 20 36Q6 36 4 28Z" fill="#F4C27D"/>
+        <path d="M8 20Q9.5 16 14 14" fill="none" stroke="#F5A560" stroke-width="2.7" stroke-linecap="round"/>
+      </symbol>
+          <path id="bodyShape" d="M31 142 C31 126 38 111 42 103 Q42 61 53 58 Q61 54 87 76 Q106 72 128 76 Q154 54 162 58 Q173 61 173 103 C181 116 185 129 185 145 C185 188 154 203 108 203 C61 203 31 187 31 142Z"/>
+          <path id="tailShape" d="M140 194 C183 176 166 110 224 96 Q233 94 235 106 C249 165 213 215 140 194Z"/>
+          <clipPath id="edge"><use href="#bodyShape"/></clipPath>
+          <clipPath id="stripe"><use href="#tailShape"/></clipPath>
+          <path id="loveShape" d="M0 -6 C-14 -23 -30 -3 0 15 C30 -3 14 -23 0 -6Z"/>
+        </defs>
+        <g transform="translate(-8 0)">
+          <g id="whole">
+            <g id="tail">
+              <use class="orange" href="#tailShape"/>
+              <path class="milk" clip-path="url(#stripe)" d="M178 113 Q194 146 241 141 L240 164 Q194 170 169 138Z"/>
+            </g>
+            <g id="body">
+              <use class="orange" href="#bodyShape"/>
+              <g clip-path="url(#edge)">
+                <g id="face">
+                  <path class="milk" d="M19 151 Q35 155 53 135 C70 114 89 119 108 131 C127 119 146 114 163 135 Q181 155 197 151 L200 222 H16Z"/>
+                  <g transform="translate(108 148)">
+                    <g class="ink" id="eyes"><ellipse cx="-30" rx="6.3" ry="6.8"/><ellipse cx="30" rx="6.3" ry="6.8"/></g>
+                    <path id="closed" class="line" stroke-width="5.4"/>
+                    <path id="smile" d="M-5 7 Q0 13 5 7" stroke-width="3.8" class="line"/>
+                    <path id="grin" class="ink" d="M-7 6 Q0 8 7 6 Q6 16 0 16 Q-6 16 -7 6Z"/>
+                    <ellipse id="mouth" class="ink" cy="10" rx="3.2" ry="3"/>
+                  </g>
+                </g>
+                <path class="milk" id="back" d="M86 65 L92 91 Q96 99 101 90 L110 74 L119 90 Q124 98 128 91 L134 65Z"/>
+                <g class="milk" id="dots"><circle cx="94"/><circle cx="108"/><circle cx="122"/></g>
+              </g>
+            </g>
+          </g>
+          <use class="orange" id="heart" href="#loveShape"/>
+          <use fill="#ff7466" id="extra" href="#loveShape"/>
+          <path id="zzz" d="M-8 -8 H8 L-8 8 H8" class="line hot" stroke-width="5"/>
+          <path id="cross" d="M-11 -3 Q-3 -3 -3 -11 M3 -11 Q3 -3 11 -3 M11 3 Q3 3 3 11 M-3 11 Q-3 3 -11 3" class="line hot" stroke-width="4.6"/>
+          <g id="snack"><use href="#nut" x="-20" y="-20" width="40" height="40"/></g>
+          <g id="bits" fill="#cd6c25"><circle r="3"/><circle r="2"/><circle r="2.5"/><circle r="2"/></g>
+        </g>
+      </svg>
+    </button>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pet = $('pet'), field = $('field');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const {sin, PI, min, max, abs} = Math;
+const clamp = (n, lo=0, hi=1) => max(lo,min(n,hi));
+const ease = n => (n=clamp(n), n*n*(3-2*n));
+const now = () => performance.now()/1000;
+const show = (id,yes) => $(id).style.display = yes ? '' : 'none';
+const move = (id,tr) => $(id).setAttribute('transform',tr);
+const scale = (sx,sy,x,y) => 'translate('+x+' '+y+') scale('+sx+' '+sy+') translate('+(-x)+' '+(-y)+')';
+const translate = (x,y) => 'translate('+x+' '+y+')';
+const rotate = (a,x=0,y=0) => ' rotate('+a+' '+x+' '+y+')';
+const duration = {idle:Infinity,wave:1.6,love:1.45,jump:1.05,sulk:2.7,work:8,sleep:Infinity,petting:2.1,feed:2.35};
+let start=0,end=0,next=0,lastHover=-5,mode='',lastTap=-1,count=0;
+let posX=0,posY=0,w,h,fw,fh,limitY,lowY;
+let press=null,hold,look=null,gx=0,gy=0,previous=0;
+
+function place(x,y) {
+  posX=clamp(x,0,fw-w);
+  posY=clamp(y,lowY,limitY);
+  pet.style.transform='translate('+posX+'px,'+posY+'px)';
+}
+function home() {
+  place((fw-w)/2,(fh-h)/2);
+}
+function layout(center=false) {
+  const oldW=fw-w, oldH=limitY-lowY;
+  const relativeX=oldW>0?posX/oldW:.5,relativeY=oldH>0?(posY-lowY)/oldH:.5;
+  fw=field.clientWidth;fh=field.clientHeight;
+  const size=pet.getBoundingClientRect();
+  w=size.width;h=size.height;
+  lowY=0;limitY=fh-h;
+  if(center) home();
+  else place(relativeX*(fw-w),lowY+relativeY*(limitY-lowY));
+}
+function play(name,seconds=duration[name]) {
+  mode=pet.dataset.mood=name;
+  start=now(); end=start+seconds;
+  next=start+16+Math.floor(Math.random()*14);
+  render(start);
+}
+function tap(){
+  const t=now();
+  count=t-lastTap<.5?count+1:1;
+  lastTap=t;
+  play(count>=4?'sulk':count>=2?'jump':'love');
+}
+function resetTaps(){count=0;lastTap=-1}
+pet.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||press) return;
+  pet.setPointerCapture(e.pointerId);
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,left:posX,top:posY,drag:false,held:false};
+  const x=(e.clientX-posX)/w,y=(e.clientY-posY)/h;
+  const byMouth=x>.18&&x<.61&&y>.54&&y<.84;
+  hold=setTimeout(()=>{
+    if(!press||press.drag) return;
+    press.held=true;
+    resetTaps();
+    if(byMouth)play('feed');
+    else play('petting',Infinity);
+  },500);
+});
+function drag(e){
+  if(!press||press.id!==e.pointerId||press.held)return;
+  const dx=e.clientX-press.x,dy=e.clientY-press.y;
+  if(!press.drag && Math.hypot(dx,dy)<(e.pointerType==='touch'?9:4))return;
+  if(!press.drag){
+    clearTimeout(hold);resetTaps();press.drag=true;
+    pet.classList.add('drag');
+    if(mode==='feed')play('idle');
+  }
+  place(press.left+dx,press.top+dy);
+}
+pet.addEventListener('pointermove',drag);
+function finish(e,cancel){
+  if(!press||press.id!==e.pointerId)return;
+  if(!cancel)drag(e);
+  clearTimeout(hold);
+  const {held,drag:moved}=press;
+  press=null;pet.classList.remove('drag');
+  if(held && mode==='petting')end=now()+.65;
+  else if(!cancel&&!moved&&!held)tap();
+}
+pet.addEventListener('pointerup',e=>finish(e,false));
+for(const type of ['pointercancel','lostpointercapture'])pet.addEventListener(type,e=>finish(e,true));
+pet.addEventListener('contextmenu',e=>e.preventDefault());
+pet.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType)tap()});
+pet.addEventListener('keydown',e=>{
+  const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(!arrows[e.key])return;
+  e.preventDefault();
+  const [dx,dy]=arrows[e.key]; place(posX+dx*22,posY+dy*22);
+});
+field.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch') look=[e.clientX,e.clientY];
+});
+field.addEventListener('pointerleave',()=>look=null);
+pet.addEventListener('pointerenter',e=>{
+  lastHover=now();
+  if(mode==='sleep'&&isFinite(end)&&e.pointerType==='mouse')play('wave',1.25);
+});
+pet.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  const keys={f:'feed',p:'petting',s:mode==='sleep'?'wave':'sleep',t:'work'};
+  if(e.key==='Home'){home();play('wave')}
+  else if(Object.hasOwn(keys,e.key.toLowerCase()))play(keys[e.key.toLowerCase()]);
+});
+window.addEventListener('resize',()=>layout());
+window.addEventListener('blur',()=>{look=null;if(press)finish({pointerId:press.id},true)});
+
+function render(t){
+  const age=max(0,t-start), left=end-t, f=ease(age/.2)*ease(left/.22);
+  const sleep=mode==='sleep'?f:0,work=mode==='work'?f:0,love=mode==='love'?f:0;
+  const wave=mode==='wave'?f:0,sulk=mode==='sulk'?f:0,hug=mode==='petting'?f:0;
+  const feed=mode==='feed', chew=feed?ease((age-.62)*6)*ease((1.85-age)*4):0;
+  const motion=reduce.matches?0:1;
+  const k=mode==='jump'?clamp((age-.15)/.59):0, jump=4*k*(1-k);
+  let squash=mode==='jump'?.16*sin(PI*clamp(age/.15))+.12*sin(PI*clamp((age-.74)/.21))-.04*jump:0;
+  squash+=motion*(hug*(.045+.03*sin(age*9))+.036*chew*sin(age*21));
+  const blink=motion*max(0,1-abs((t+.8)%4.1-2.05)/.125);
+  const breath=motion*(sin(t*2.6)*.016+sleep*.035*sin(t*2));
+  const squeeze=1-abs(2*sulk-1);
+  const rock=motion*(wave*sin(10*age)*6+hug*sin(age*5)*5);
+  const smile=love>.3||jump>.25||wave>.25||hug>.25||chew>.1||(feed&&age>1.7&&f>.25);
+  const sleepy=sleep>.4;
+  const eating=feed&&age>.42&&age<1.8;
+  const back=sulk>=.5-1e-12, angry=sulk>.5+1e-12;
+  let x=0,y=0;
+  if(look && mode==='idle' && motion){
+    const dx=look[0]-posX-w*.42,dy=look[1]-posY-h*.59,r=Math.hypot(dx,dy);
+    const weight=clamp((490-r)/130)/max(70,r);
+    x=dx*weight;y=dy*weight;
+  }
+  const smooth=1-Math.exp(-13*max(0,t-previous));
+  gx+=(x-gx)*smooth;gy+=(y-gy)*smooth;
+  move('whole',translate(0,-jump*(motion?39:5))+scale(1+squash*.29-squeeze*.5+sleep*.025,1-squash,108,202));
+  move('tail',rotate(2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7,158,187));
+  move('body',scale(1-breath*.5+squash*.32+sleep*.06,1+breath-sleep*.31+.04*love*sin(age*10)*motion,108,202)+rotate(gx*3.8-love*8+rock,108,164));
+  show('face',!back);show('back',back);
+  move('face',translate(gx*11+work*sin(t*4)*5*motion,gy*7));
+  show('eyes',!smile&&!sleepy);show('closed',smile||sleepy);
+  move('eyes','scale(1 '+(1-blink*5.2/6.8)+')');
+  $('closed').setAttribute('stroke-width',sleepy?5:5.4);
+  $('closed').setAttribute('d',smile?'M-37 1q7 -11 14 0M23 1q7 -11 14 0':'M-37 0q7 6 14 0M23 0q7 6 14 0');
+  show('smile',!smile&&!sleepy&&!eating); show('grin',smile&&!eating);
+  show('mouth',sleepy||eating);
+  $('mouth').setAttribute('rx',eating?6.4:3.2);
+  $('mouth').setAttribute('ry',eating?5+motion*sin(age*21)*3:3+motion*sin(t*2));
+  show('dots',work>0);
+  if(work) [...$('dots').children].forEach((dot,i)=>{
+    dot.setAttribute('cy',103-6*motion*max(0,sin(6*t-(i-1)*1.2)));dot.setAttribute('r',4.5*work);
+  });
+  show('heart',love+hug>0);show('extra',hug>0);
+  if(love||hug)move('heart',translate(181+6*motion*sin(5*age),67-motion*(love?age*24:sin(age*5)*5))+' scale('+(love+hug)+') rotate(14)');
+  if(hug) move('extra',translate(31,63+motion*sin(age*6)*5)+' scale('+hug*.73+') rotate(-16)');
+  show('zzz',sleep>0);
+  if(sleep){
+    const z=motion?(t*.55)%1:.5;
+    move('zzz',translate(179+z*24,115-z*49)+' scale('+sleep*sin(z*PI)+')');
+  }
+  show('cross',angry);
+  if(angry)move('cross',translate(185,62+3*motion*sin(age*11)));
+  show('snack',feed&&age<.85);show('bits',feed&&age>.7&&age<1.3);
+  if(feed){
+    const k=motion?ease(age/.7):1,crumb=clamp((age-.7)/.6);
+    const px=184-76*k,py=192-34*k-motion*40*sin(k*PI);
+    move('snack',translate(px,py)+rotate((1-k)*28)+' scale('+(ease(age/.13)*(1-ease((age-.61)/.24)))+')');
+    [...$('bits').children].forEach((bit,i)=>{
+      const dx=(i%2?1:-1)*(i<2?36:22),dy=i<2?11:32;
+      bit.setAttribute('transform',translate(108+crumb*dx,158+crumb*dy-13*sin(PI*crumb))+' scale('+(1-crumb)+')');
+    });
+  }
+}
+function animate(){
+  const t=now();
+  if(t>=end)play('idle');
+  if(mode==='idle'&&t>=next&&!press&&!reduce.matches){
+    if(t-lastHover>65&&!pet.matches(':hover')&&Math.random()<1/3)play('sleep',21);
+    else if(Math.random()<.5)play('work',5.5);
+    else play('wave');
+  }
+  const interval=mode==='sleep' ? .066 : mode==='idle'&&!look ? .05 : .032;
+  if(t-previous>=interval){
+    render(t);previous=t;
+  }
+  requestAnimationFrame(animate);
+}
+layout(true);
+play('wave');
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
