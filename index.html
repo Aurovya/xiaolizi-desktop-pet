@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="一只会打盹、吃坚果、撒花、害羞、晕乎乎、还会贴边偷看的小松鼠。">
+<meta name="description" content="一只会打盹、吃坚果、撒花、跳舞、放魔法、忍术闪现、喝奶茶、看烟花的桌面小松鼠。">
 <title>小栗子</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff7929' d='M3 19Q3 -2 14 9H26Q37 -2 37 19Q40 36 20 36T3 19'/%3E%3Cpath fill='%23fff3d8' d='M3 24Q12 15 20 21Q28 15 37 24Q37 36 20 36T3 24'/%3E%3Ccircle cx='13' cy='25' r='2'/%3E%3Ccircle cx='27' cy='25' r='2'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 #field{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation}
-#pet{position:absolute;left:0;top:0;width:min(52vh,74vw,424px);width:min(52dvh,74vw,424px);
+#pet{position:absolute;left:0;top:0;width:min(36vh,56vw,260px);width:min(36dvh,56vw,260px);
   aspect-ratio:256/248;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;
-  -webkit-touch-callout:none;outline-offset:-10px;border-radius:42%;will-change:transform}
+  -webkit-touch-callout:none;outline-offset:-10px;border-radius:42%;will-change:transform;transition:width .18s ease}
+#pet.size-mini{width:min(24dvh,38vw,160px)}
+#pet.size-std{width:min(36dvh,56vw,260px)}
+#pet.size-lg{width:min(48dvh,72vw,360px)}
 #pet:focus-visible{outline:2px dashed #dc6c20}
 #pet.drag{cursor:grabbing}
 #actor{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -26,13 +29,16 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
   .line{stroke:color(display-p3 .268099 .149073 .098221)}
   .hot{stroke:color(display-p3 1.038421 .473055 .164211)}
 }
-#ctx{position:fixed;z-index:20;display:none;min-width:152px;padding:6px;
+#ctx{position:fixed;z-index:20;display:none;min-width:176px;max-height:86vh;overflow-y:auto;padding:6px;
   border-radius:14px;background:rgba(255,250,240,.96);
   border:1.5px solid rgba(255,121,41,.28);
   box-shadow:0 12px 32px rgba(66,38,25,.18);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   color:#422619;font-size:13px;line-height:1.2}
 #ctx.open{display:block}
+#ctx .size-row{display:flex;gap:4px;padding:2px 4px}
+#ctx .size-row button{justify-content:center;padding:5px 6px;font-size:12px}
+#ctx .size-row button.active{background:#ffebd6;color:#c94d0c;font-weight:600}
 #ctx .group-label{padding:5px 10px 3px;font-size:11px;font-weight:600;color:#b87449;letter-spacing:.04em}
 #ctx .sep{height:1px;margin:4px 6px;background:rgba(66,38,25,.1)}
 #ctx button{display:flex;align-items:center;justify-content:space-between;width:100%;
@@ -62,9 +68,11 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
           <path id="loveShape" d="M0 -6 C-14 -23 -30 -3 0 15 C30 -3 14 -23 0 -6Z"/>
           <path id="starShape" d="M0 -8 L2.3 -2.4 L8 -2 L3.4 1.9 L4.9 7.8 L0 4.6 L-4.9 7.8 L-3.4 1.9 L-8 -2 L-2.3 -2.4Z"/>
           <path id="spiralShape" d="M0 0 C2 -3 5 -1 5 2 C5 6 -1 8 -5 6 C-9 4 -10 -3 -6 -7 C-2 -10 5 -10 8 -5"/>
+          <g id="noteShape"><ellipse cx="-4" cy="6" rx="4.5" ry="3.2"/><path d="M0 6 V-10 Q7 -8 8 -2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g>
         </defs>
         <g transform="translate(-8 0)">
           <g id="whole">
+            <g id="spinWrap">
             <g id="tail">
               <g id="tailPuff">
                 <use class="orange" href="#tailShape"/>
@@ -84,24 +92,31 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
                     <path id="blushLines" fill="none" stroke="#ff7466" stroke-width="2.2" stroke-linecap="round" d="M-52 13L-49 18M-46 13L-43 18M-40 13L-37 18M37 18L40 13M43 18L46 13M49 18L52 13"/>
                     <path id="angryBrows" class="line" stroke-width="4.2" d="M-39 -14 L-21 -8 M39 -14 L21 -8"/>
                     <g class="ink" id="eyes"><ellipse cx="-30" rx="6.3" ry="6.8"/><ellipse cx="30" rx="6.3" ry="6.8"/></g>
+                    <g id="shockEyes"><ellipse cx="-30" rx="9.2" ry="10.2" fill="#fff" stroke="#422619" stroke-width="2.6"/><ellipse cx="-30" rx="2.8" ry="3" class="ink"/><ellipse cx="30" rx="9.2" ry="10.2" fill="#fff" stroke="#422619" stroke-width="2.6"/><ellipse cx="30" rx="2.8" ry="3" class="ink"/></g>
+                    <g id="starEyes"><ellipse cx="-30" rx="7.2" ry="7.6" class="ink"/><use href="#starShape" fill="#ffc857" transform="translate(-30 0) scale(.62)"/><ellipse cx="30" rx="7.2" ry="7.6" class="ink"/><use href="#starShape" fill="#ffc857" transform="translate(30 0) scale(.62)"/></g>
                     <g id="dizzyEyes" class="line" stroke-width="2.8"><use id="dizzyL" href="#spiralShape"/><use id="dizzyR" href="#spiralShape"/></g>
                     <path id="squeezeEyes" class="line" stroke-width="4.6" d="M-36 -5 L-25 0 L-36 5 M36 -5 L25 0 L36 5"/>
                     <path id="closed" class="line" stroke-width="5.4"/>
                     <path id="wink" class="line" stroke-width="5.4" d="M-7 1Q0 -10 7 1"/>
+                    <g id="glasses" fill="none" stroke="#e09a1f" stroke-width="2.8" stroke-linecap="round"><ellipse cx="-30" rx="14.5" ry="13.5"/><ellipse cx="30" rx="14.5" ry="13.5"/><path d="M-15.5 0 Q0 -4 15.5 0 M-44.5 -1 L-52 -4 M44.5 -1 L52 -4" stroke-width="2.6"/></g>
                     <path id="smile" d="M-5 7 Q0 13 5 7" stroke-width="3.8" class="line"/>
                     <path id="pout" d="M-6 10 Q0 7 6 10" stroke-width="4" class="line"/>
                     <path id="cheekMouth" d="M-6 11 Q0 14 6 11" stroke-width="3.8" class="line"/>
                     <path id="dizzyMouth" d="M-9 11 Q-4.5 6 0 11 Q4.5 16 9 11" stroke-width="3.6" class="line"/>
+                    <g id="shockMouth"><ellipse class="ink" cy="12" rx="6.2" ry="8.2"/><ellipse fill="#ff7466" cy="15" rx="3.2" ry="2.8"/></g>
+                    <g id="singMouth"><ellipse id="singOuter" class="ink" cy="11" rx="6" ry="6"/><ellipse id="singTongue" fill="#ff7466" cy="14.5" rx="3" ry="2"/></g>
                     <g id="yawnMouth"><ellipse id="yawnOuter" class="ink" cy="12" rx="8" ry="10"/><ellipse id="yawnTongue" fill="#ff7466" cy="17" rx="3.5" ry="2.4"/></g>
                     <path id="grin" class="ink" d="M-7 6 Q0 8 7 6 Q6 16 0 16 Q-6 16 -7 6Z"/>
                     <ellipse id="mouth" class="ink" cy="10" rx="3.2" ry="3"/>
                   </g>
                 </g>
                 <path class="milk" id="back" d="M86 65 L92 91 Q96 99 101 90 L110 74 L119 90 Q124 98 128 91 L134 65Z"/>
+                <g id="ninjaBand"><path fill="#ff7466" d="M40 105 Q108 118 176 105 L178 116 Q108 129 38 116Z"/><rect x="93" y="107" width="30" height="11" rx="3" fill="#d8dce3" stroke="#422619" stroke-width="1.6"/></g>
                 <g class="milk" id="dots"><circle cx="94"/><circle cx="108"/><circle cx="122"/></g>
               </g>
               <path id="flick" class="line hot" stroke-width="4" d="M24 68L33 72M33 51L40 60"/>
               <path id="tickle" class="line hot" stroke-width="4" d="M86 211L82 218M104 213V222M122 211L126 218"/>
+            </g>
             </g>
           </g>
           <g id="rollBall"><use href="#nut" x="-20" y="-20" width="40" height="40"/></g>
@@ -121,6 +136,52 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
           <use id="stretchStar" href="#starShape" fill="#ffc857"/>
           <g id="snack"><use href="#nut" x="-20" y="-20" width="40" height="40"/></g>
           <g id="bits" fill="#cd6c25"><circle r="3"/><circle r="2"/><circle r="2.5"/><circle r="2"/></g>
+          <g id="musicNotes"></g>
+          <g id="magicFx">
+            <ellipse id="magicRing" cx="108" cy="54" rx="36" ry="9" fill="none" stroke="#b47bff" stroke-width="2.6"/>
+            <g id="magicStars"></g>
+            <g id="magicNut"><use href="#nut" x="-20" y="-20" width="40" height="40"/></g>
+          </g>
+          <g id="ninjaSmoke">
+            <ellipse id="nsM" fill="#fff9ee" stroke="#e5b48a" stroke-width="1.5"/>
+            <ellipse id="nsL" fill="#fff9ee"/>
+            <ellipse id="nsR" fill="#fff9ee"/>
+          </g>
+          <g id="balloonFx">
+            <line id="balStr" stroke="#e5b48a" stroke-width="2" stroke-linecap="round"/>
+            <ellipse id="balBody" rx="17" ry="20" fill="#ff7466" stroke="#422619" stroke-width="1.8"/>
+            <ellipse id="balShine" rx="4.2" ry="6.2" class="milk"/>
+            <path id="balKnot" fill="#ff7466"/>
+          </g>
+          <g id="spinWind" fill="none" stroke-linecap="round">
+            <path d="M-58 0 A58 58 0 0 1 0 -58 M58 0 A58 58 0 0 1 0 58" stroke="#ffc857" stroke-width="3.8"/>
+            <path d="M-46 28 A54 54 0 0 1 -28 -46" stroke="#ff7929" stroke-width="3.2"/>
+          </g>
+          <g id="peekRays"></g>
+          <g id="shockFx">
+            <g id="shockBang"><path d="M0 -18 V-2" fill="none" stroke="#7ccbff" stroke-width="5.2" stroke-linecap="round"/><circle cy="7" r="3.2" fill="#7ccbff"/></g>
+            <g id="shockGhost">
+              <path d="M-16 8 C-16 -14 16 -14 16 8 L16 20 Q10 14 5 20 Q0 14 -5 20 Q-10 14 -16 20Z" fill="#d9f3ff" stroke="#7ccbff" stroke-width="1.8"/>
+              <ellipse cx="-5" cy="0" rx="2.2" ry="2.6" class="ink"/><ellipse cx="5" cy="0" rx="2.2" ry="2.6" class="ink"/><ellipse cx="0" cy="6" rx="2.4" ry="2.8" class="ink"/>
+            </g>
+          </g>
+          <g id="teaFx">
+            <path d="M-14 -14 L-10 16 Q0 20 10 16 L14 -14Z" fill="#c68642" stroke="#422619" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M-15 -14 Q0 -21 15 -14 Q14 -7 0 -8 Q-14 -7 -15 -14Z" class="milk" stroke="#422619" stroke-width="1.6"/>
+            <path d="M2 -16 L9 -31" fill="none" stroke="#ff7929" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="-4" cy="11" r="2.2" class="ink"/><circle cx="2" cy="13" r="2.2" class="ink"/><circle cx="6" cy="10" r="2.2" class="ink"/>
+            <path id="teaSteam" d="M0 6 C-4 2 4 -2 0 -6" fill="none" stroke="#e5b48a" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g id="bookFx" transform="translate(108 198)">
+            <path d="M0 6 Q-18 -4 -34 2 L-30 22 Q-14 16 0 24 Q14 16 30 22 L34 2 Q18 -4 0 6Z" class="milk" stroke="#8c4a27" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M0 6 V24 M-26 9 Q-14 6 -6 10 M-24 15 Q-14 12 -6 16 M6 10 Q14 6 26 9 M6 16 Q14 12 24 15" fill="none" stroke="#e5b48a" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <g id="crownFx">
+            <path d="M-22 10 L-26 -12 L-10 0 L0 -18 L10 0 L26 -12 L22 10Z" fill="#ffc857" stroke="#e09a1f" stroke-width="2" stroke-linejoin="round"/>
+            <circle cy="2" r="3.2" fill="#ff7466"/><circle cx="-13" cy="4" r="2.4" fill="#7ccbff"/><circle cx="13" cy="4" r="2.4" fill="#7ccbff"/>
+            <use id="crownStar" href="#starShape" fill="#ffc857"/>
+          </g>
+          <g id="fireworksFx"></g>
         </g>
       </svg>
   </button>
@@ -129,10 +190,27 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
   <div class="group-label">常用互动</div>
   <button type="button" data-action="feed">喂坚果<kbd>F</kbd></button>
   <button type="button" data-action="petting">摸摸头<kbd>P</kbd></button>
+  <button type="button" data-action="random">随机表演<kbd>R</kbd></button>
   <button type="button" data-action="jump">蹦一下</button>
   <button type="button" data-action="celebrate">庆祝撒花<kbd>C</kbd></button>
   <button type="button" data-action="work">想一想<kbd>T</kbd></button>
   <button type="button" data-action="sleep" id="ctxSleep">打个盹<kbd>S</kbd></button>
+  <div class="sep"></div>
+  <div class="group-label">奇幻与才艺</div>
+  <div class="grid">
+    <button type="button" data-action="dance">摇摆跳舞</button>
+    <button type="button" data-action="sing">哼歌高音</button>
+    <button type="button" data-action="magic">栗子魔法</button>
+    <button type="button" data-action="ninja">忍术闪现</button>
+    <button type="button" data-action="float">气球漂浮</button>
+    <button type="button" data-action="spin">旋风空翻</button>
+    <button type="button" data-action="peekaboo">躲猫猫</button>
+    <button type="button" data-action="shock">灵魂出窍</button>
+    <button type="button" data-action="tea">喝杯奶茶</button>
+    <button type="button" data-action="reading">戴镜看书</button>
+    <button type="button" data-action="crown">加冕皇冠</button>
+    <button type="button" data-action="firework">烟花许愿</button>
+  </div>
   <div class="sep"></div>
   <div class="group-label">互动与表情</div>
   <div class="grid">
@@ -160,6 +238,13 @@ body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-
     <button type="button" data-action="ball">滚成栗子</button>
   </div>
   <div class="sep"></div>
+  <div class="group-label">大小</div>
+  <div class="size-row">
+    <button type="button" data-size="mini">迷你</button>
+    <button type="button" data-size="std" class="active">标准</button>
+    <button type="button" data-size="lg">大</button>
+  </div>
+  <div class="sep"></div>
   <button type="button" data-action="home">回到中间<kbd>Home</kbd></button>
 </nav>
 <script>
@@ -181,18 +266,61 @@ const duration = {
   idle:Infinity,wave:1.6,love:1.45,jump:1.05,sulk:2.7,work:8,sleep:Infinity,petting:2.1,feed:2.35,
   leftEar:1.15,rightEar:1.15,tail:1.65,chin:2,
   storeNut:2.6,fluffTail:1.8,dig:2.8,sneeze:2.0,blush:2.2,yawn:2.3,puff:2.4,dizzy:2.5,
-  melt:4.0,celebrate:2.4,stretch:2.6,ball:2.0
+  melt:4.0,celebrate:2.4,stretch:2.6,ball:2.0,
+  dance:3.2,sing:3.0,magic:3.0,ninja:2.4,float:3.2,spin:1.9,peekaboo:2.3,shock:2.4,
+  tea:3.4,reading:4.0,crown:3.0,firework:2.8
 };
+const randomPool = ['dance','sing','magic','ninja','float','spin','peekaboo','shock','tea','reading','crown','firework','celebrate','dig','ball','fluffTail','stretch','storeNut'];
+const SVGNS = 'http://www.w3.org/2000/svg';
 const confettiColors = ['#ff7929','#ffc857','#ff7466','#fff3d8','#7cd49a'];
+const noteColors = ['#ff7929','#ff7466','#ffc857','#b47bff'];
+const fireworkColors = ['#ff7466','#ffc857','#7ccbff','#b47bff','#7cd49a'];
 const confettiNodes = [];
 for (let i = 0; i < 10; i++) {
-  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  const r = document.createElementNS(SVGNS, 'rect');
   r.setAttribute('x', -4.5); r.setAttribute('y', -2.5);
   r.setAttribute('width', 9); r.setAttribute('height', 5);
   r.setAttribute('rx', 1.5); r.setAttribute('ry', 1.5);
   r.setAttribute('fill', confettiColors[i % confettiColors.length]);
   $('confetti').appendChild(r);
   confettiNodes.push(r);
+}
+const noteNodes = [];
+for (let i = 0; i < 4; i++) {
+  const u = document.createElementNS(SVGNS, 'use');
+  u.setAttribute('href', '#noteShape');
+  u.setAttribute('fill', noteColors[i % noteColors.length]);
+  u.style.color = noteColors[i % noteColors.length];
+  $('musicNotes').appendChild(u);
+  noteNodes.push(u);
+}
+const magicStarNodes = [];
+for (let i = 0; i < 6; i++) {
+  const u = document.createElementNS(SVGNS, 'use');
+  u.setAttribute('href', '#starShape');
+  u.setAttribute('fill', i % 2 === 0 ? '#ffc857' : '#b47bff');
+  $('magicStars').appendChild(u);
+  magicStarNodes.push(u);
+}
+const peekRayNodes = [];
+for (let i = 0; i < 8; i++) {
+  const l = document.createElementNS(SVGNS, 'line');
+  l.setAttribute('stroke', i % 2 === 0 ? '#ffc857' : '#ff7929');
+  l.setAttribute('stroke-width', 3.4);
+  l.setAttribute('stroke-linecap', 'round');
+  $('peekRays').appendChild(l);
+  peekRayNodes.push(l);
+}
+const fwLines = [];
+for (let b = 0; b < 3; b++) {
+  for (let i = 0; i < 8; i++) {
+    const l = document.createElementNS(SVGNS, 'line');
+    l.setAttribute('stroke', fireworkColors[(i + b) % fireworkColors.length]);
+    l.setAttribute('stroke-width', 2.8);
+    l.setAttribute('stroke-linecap', 'round');
+    $('fireworksFx').appendChild(l);
+    fwLines.push(l);
+  }
 }
 const restingShape=$('bodyShape').getAttribute('d');
 let start=0,end=0,next=0,lastHover=-5,mode='',lastTap=-1,count=0;
@@ -296,11 +424,22 @@ function openCtx(x,y){
   ctx.style.top=clamp(y,8,window.innerHeight-rect.height-8)+'px';
 }
 ctx.addEventListener('click',e=>{
+  const sizeBtn=e.target.closest('button[data-size]');
+  if(sizeBtn){
+    const sz=sizeBtn.dataset.size;
+    pet.classList.remove('size-mini','size-std','size-lg');
+    pet.classList.add('size-'+sz);
+    ctx.querySelectorAll('button[data-size]').forEach(b=>b.classList.toggle('active',b===sizeBtn));
+    closeCtx();
+    setTimeout(()=>layout(),200);
+    return;
+  }
   const btn=e.target.closest('button[data-action]');
   if(!btn) return;
   const act=btn.dataset.action;
   closeCtx();
   if(act==='feed') feedAction();
+  else if(act==='random') play(randomPool[Math.floor(Math.random()*randomPool.length)]);
   else if(act==='sleep') play(mode==='sleep'?'wave':'sleep',mode==='sleep'?1.4:Infinity);
   else if(act==='home'){ home(); play('wave'); }
   else if(Object.hasOwn(duration,act)) play(act);
@@ -364,6 +503,7 @@ function finish(e,cancel){
 pet.addEventListener('pointerup',e=>finish(e,false));
 for(const type of ['pointercancel','lostpointercapture'])pet.addEventListener(type,e=>finish(e,true));
 pet.addEventListener('contextmenu',e=>{e.preventDefault();openCtx(e.clientX,e.clientY)});
+pet.addEventListener('wheel',e=>{e.preventDefault();play(e.deltaY<0?'float':'melt')},{passive:false});
 pet.addEventListener('click',e=>{if(e.detail===0 && !e.pointerType)tap()});
 pet.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeCtx();return}
@@ -381,6 +521,14 @@ pet.addEventListener('keydown',e=>{
   else if(k==='f') feedAction();
   else if(k==='p') play('petting');
   else if(k==='c') play('celebrate');
+  else if(k==='r') play(randomPool[Math.floor(Math.random()*randomPool.length)]);
+  else if(k==='d') play('dance');
+  else if(k==='m') play('magic');
+  else if(k==='n') play('ninja');
+  else if(k==='g') play('tea');
+  else if(k==='k') play('crown');
+  else if(k==='b') play('ball');
+  else if(e.key===' '){e.preventDefault();play('jump')}
   else if(k==='s') play(mode==='sleep'?'wave':'sleep');
   else if(k==='t') play('work');
 });
@@ -396,7 +544,7 @@ window.addEventListener('resize',()=>{closeCtx();layout()});
 window.addEventListener('blur',()=>{look=null;closeCtx();if(press)finish({pointerId:press.id},true)});
 
 function pickIdleAction(t){
-  const roll=Math.floor(Math.random()*10);
+  const roll=Math.floor(Math.random()*18);
   if(roll===0 && t-lastHover>65 && !pet.matches(':hover')){
     play('yawn'); yawnThenSleep=true;
   } else if(roll<=1) play('work',5.5);
@@ -407,7 +555,15 @@ function pickIdleAction(t){
   else if(roll===6) play('dig');
   else if(roll===7) play('melt');
   else if(roll===8) play('fluffTail');
-  else play('work',4.8);
+  else if(roll===9) play('dance');
+  else if(roll===10) play('sing');
+  else if(roll===11) play('magic');
+  else if(roll===12) play('float');
+  else if(roll===13) play('peekaboo');
+  else if(roll===14) play('tea');
+  else if(roll===15) play('reading');
+  else if(roll===16) play('crown');
+  else play('firework');
 }
 
 function render(t){
@@ -444,20 +600,46 @@ function render(t){
   const isBall=mode==='ball';
   const ball=isBall?ease(age/.28)*(1-ease((age-1.45)/.28)):0;
 
+  // 12 个奇幻与才艺新动作权重
+  const dance=mode==='dance'?f:0;
+  const sing=mode==='sing'?f:0;
+  const isMagic=mode==='magic';
+  const magicCast=isMagic&&age<1.0?ease(age/.35):0;
+  const magicBurst=isMagic&&age>=1.0?ease((age-1.0)/.22)*ease(left/.3):0;
+  const isNinja=mode==='ninja';
+  const ninjaHide=isNinja?(ease((age-.28)/.14)*(1-ease((age-.72)/.18))+ease((age-1.48)/.14)*(1-ease((age-1.82)/.16))):0;
+  const ninjaPeek=isNinja&&age>.65&&age<1.62;
+  const isFloat=mode==='float';
+  const flt=isFloat?ease(age/.42)*ease(left/.45):0;
+  const isSpin=mode==='spin';
+  const spinProg=isSpin?clamp((age-.24)/1.05):0;
+  const isPeekaboo=mode==='peekaboo';
+  const peekHide=isPeekaboo&&age<1.05?ease(age/.22)*(1-ease((age-.92)/.13)):0;
+  const peekPop=isPeekaboo&&age>=1.05?ease((age-1.05)/.18)*ease(left/.25):0;
+  const isShock=mode==='shock';
+  const shock=isShock?f:0;
+  const tea=mode==='tea'?f:0;
+  const reading=mode==='reading'?f:0;
+  const crown=mode==='crown'?f:0;
+  const isFirework=mode==='firework';
+  const firework=isFirework?f:0;
+
   const twitch=ear?f*(motion?Math.pow(sin(clamp(age/.84)*2*PI),2):.55):0;
-  const droop=isSneeze?(sneezeBuild*14+sneezeBlast*10):(melt*7+yawn*5);
+  const droop=isSneeze?(sneezeBuild*14+sneezeBlast*10):(melt*7+yawn*5+peekHide*22);
   const targetShape=earShape(ear,19*twitch,droop);
   if($('bodyShape').getAttribute('d')!==targetShape)$('bodyShape').setAttribute('d',targetShape);
 
   let tilt=ear*f*(4+motion*3*sin(age*10))+motion*chin*4*sin(age*9)-wag*4;
   tilt+=motion*(blush*7*sin(age*3.8)+digPhase*8*sin(age*24)+dizzy*11*sin(age*7)+puff*3.5*sin(age*16)+storeCheeks*5*sin(age*4.5));
   tilt+=sneezeBuild*-6+sneezeBlast*12;
+  tilt+=motion*(dance*13*sin(age*4.75)+sing*7*sin(age*3.5)+flt*8*sin(age*2.4)+tea*4*sin(age*3.2)+reading*3*sin(age*2.2))+crown*-4+(ninjaPeek?-9:0);
 
   show('flick',twitch>.1);
   if(ear)move('flick',translate(ear>0?215:0,19*twitch*.35)+' scale('+(-ear)+' 1)');
   show('swish',wag>.25);
-  show('fluffLines',fluff>.2);
-  if(fluff>.2) opacity('fluffLines',fluff);
+  const effFluff=max(fluff,shock*.7);
+  show('fluffLines',effFluff>.2);
+  if(effFluff>.2) opacity('fluffLines',effFluff);
   show('tickle',chin>.2);
   if(chin)move('tickle',translate(4+motion*6*sin(age*18),0));
 
@@ -466,6 +648,33 @@ function render(t){
     const k=clamp((age-.15)/.59);
     jump=4*k*(1-k);
     squash=.16*sin(PI*clamp(age/.15))+.12*sin(PI*clamp((age-.74)/.21))-.04*jump;
+  }
+  if(dance>0){ jump+=dance*.26*motion*abs(sin(age*9.5)); squash+=dance*.08*motion*sin(age*19); }
+  if(isMagic){
+    if(age<1.0){ squash+=magicCast*.08; shiftX+=magicCast*1.8*motion*sin(age*38); }
+    else if(age<1.55){ const k=clamp((age-1.0)/.55); jump+=.45*4*k*(1-k); }
+  }
+  if(isNinja){
+    if(age<.28) squash+=ease(age/.28)*.16;
+    if(ninjaPeek) shiftX+=26;
+  }
+  if(flt>0){
+    shiftY-=flt*(34+5.5*motion*sin(age*3.8));
+    shiftX+=flt*9*motion*sin(age*2.4);
+  }
+  if(isSpin){
+    if(age<.24) squash+=.20*sin(PI*clamp(age/.24));
+    else if(age<1.29) jump+=1.02*4*spinProg*(1-spinProg);
+    else if(age<1.55) squash+=.14*sin(PI*clamp((age-1.29)/.26));
+  }
+  if(isPeekaboo){
+    squash+=peekHide*.18;
+    if(age>=1.05&&age<1.5){ const k=clamp((age-1.05)/.45); jump+=.48*4*k*(1-k); }
+  }
+  if(isShock){
+    if(age<.42){ const k=clamp(age/.42); jump+=.55*4*k*(1-k); }
+    shiftX+=shock*2.8*motion*sin(age*52);
+    squash-=shock*.08;
   }
   if(isCelebrate){
     const cyc=(age%.65)/.65;
@@ -508,15 +717,18 @@ function render(t){
   const breath=motion*(sin(t*2.6)*.016+sleep*.035*sin(t*2)+melt*.028*sin(t*1.9));
   const squeeze=1-abs(2*sulk-1);
   const rock=motion*(wave*sin(10*age)*6+hug*sin(age*5)*5+celebrate*sin(age*9)*3.6);
-  const smile=love>.3||jump>.25||wave>.25||hug>.25||chew>.1||(feed&&age>1.7&&f>.25)||chin>.24||(wag>.25&&age>.63)||digShow>.2||celebrate>.2||stretch>.25||(isStore&&age>2.15);
+  const smile=love>.3||jump>.25||wave>.25||hug>.25||chew>.1||(feed&&age>1.7&&f>.25)||chin>.24||(wag>.25&&age>.63)||digShow>.2||celebrate>.2||stretch>.25||(isStore&&age>2.15)||dance>.2||sing>.2||magicBurst>.2||peekPop>.2||tea>.2||crown>.2||(isSpin&&age>1.25)||flt>.2;
   const sleepy=sleep>.4;
   const eating=feed&&age>.42&&age<1.8;
-  const squeezeEyes=(isSneeze&&age<1.15)||yawn>.25||(isStretch&&stretch>.35);
+  const squeezeEyes=(isSneeze&&age<1.15)||yawn>.25||(isStretch&&stretch>.35)||(isMagic&&age<1.0)||peekHide>.3;
   const dizzyOn=dizzy>.25;
+  const shockOn=shock>.2;
+  const starEye=magicBurst>.2||firework>.2;
   const surprised=(isSneeze&&age>=1.15&&age<1.38)||(fluff>.3&&age<.6);
   const meltOn=melt>.35;
   const back=sulk>=.5-1e-12, angry=sulk>.5+1e-12;
-  const bodyScale=isBall?max(0,1-ball):1;
+  const bodyScale=isBall?max(0,1-ball):(isNinja?max(0,1-ninjaHide):1);
+  const spinAngle=isSpin&&age>=.24&&age<=1.29?ease(spinProg)*720*motion:0;
 
   let x=0,y=0;
   if(look && mode==='idle' && motion){
@@ -532,13 +744,14 @@ function render(t){
     const sx=max(.18,1+squash*.29-squeeze*.5+sleep*.025+melt*.26-stretch*.08+puff*.07)*bodyScale;
     const sy=max(.28,1-squash)*bodyScale;
     move('whole',translate(shiftX,-jump*(motion?39:5)+shiftY)+scale(sx,sy,108,202));
-    const tailAngle=2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7+stretch*-20-fluff*14+celebrate*10*motion*sin(age*14);
+    move('spinWrap',spinAngle?rotate(spinAngle,108,152):'');
+    const tailAngle=2+motion*(angry?9:5)*sin(t*(angry?8:2.3))-jump*9+sleep*7+stretch*-20-fluff*14+celebrate*10*motion*sin(age*14)+dance*18*motion*sin(age*9.5)+crown*(-12+8*motion*sin(age*6))-shock*16;
     move('tail',rotate(tailAngle*(1-wag)+wag*(-2+motion*14*sin(age*14)),158-wag*17,187+wag*7));
-    move('tailPuff',fluff>0?scale(1+fluff*.30,1+fluff*.34,160,185):'');
+    move('tailPuff',effFluff>0?scale(1+effFluff*.30,1+effFluff*.34,160,185):'');
     move('body',scale(1-breath*.5+squash*.32+sleep*.06,1+breath-sleep*.31+.04*love*sin(age*10)*motion,108,202)+rotate(gx*3.8-love*8+rock+tilt,108,164));
-    show('face',!back);show('back',back);
-    const faceX=gx*11+work*sin(t*4)*5*motion+wag*13+ear*f*4+(isStore&&storeCheeks>.2?12*motion*sin(age*3.4):0)+(blush>0?7:0);
-    const faceY=gy*7-chin*13-digShow*10-yawn*5-stretch*8+digPhase*12+(blush>0?-5:0);
+    show('face',!back);show('back',back);show('ninjaBand',ninjaPeek);
+    const faceX=gx*11+work*sin(t*4)*5*motion+wag*13+ear*f*4+(isStore&&storeCheeks>.2?12*motion*sin(age*3.4):0)+(blush>0?7:0)+reading*6*motion*sin(age*2.2)+dance*5*motion*sin(age*4.75);
+    const faceY=gy*7-chin*13-digShow*10-yawn*5-stretch*8+digPhase*12+(blush>0?-5:0)-sing*6+reading*7-firework*9-crown*5;
     move('face',translate(faceX,faceY));
 
     const cheeks=max(storeCheeks,puff*.68);
@@ -548,31 +761,36 @@ function render(t){
       $('cheekL').setAttribute('cx',-43-cheeks*4); $('cheekL').setAttribute('rx',rx); $('cheekL').setAttribute('ry',ry);
       $('cheekR').setAttribute('cx',43+cheeks*4); $('cheekR').setAttribute('rx',rx); $('cheekR').setAttribute('ry',ry);
     }
-    show('blush',blush>0||puff>0);
-    if(blush>0||puff>0){
-      opacity('blush',max(blush*.68,puff*.45));
+    const extraBlush=max(blush,dance*.45,sing*.5,tea*.55);
+    show('blush',extraBlush>0||puff>0);
+    if(extraBlush>0||puff>0){
+      opacity('blush',max(extraBlush*.68,puff*.45));
       $('blushL').setAttribute('rx',13+puff*4); $('blushL').setAttribute('ry',7.5+puff*2);
       $('blushR').setAttribute('rx',13+puff*4); $('blushR').setAttribute('ry',7.5+puff*2);
     }
-    show('blushLines',blush>.25);
-    if(blush>.25) opacity('blushLines',blush*.85);
+    show('blushLines',extraBlush>.25);
+    if(extraBlush>.25) opacity('blushLines',extraBlush*.85);
     show('angryBrows',puff>.25);
+    show('glasses',reading>.2);
 
-    const wink=ear!==0&&f>.32&&age<.83&&!dizzyOn&&!squeezeEyes;
+    const winkEar=(ear!==0&&f>.32&&age<.83)?ear:(ninjaPeek?1:0);
+    const wink=winkEar!==0&&!dizzyOn&&!squeezeEyes&&!shockOn&&!starEye;
     show('wink',wink);
-    if(wink)move('wink',translate(ear*30,0));
+    if(wink)move('wink',translate(winkEar*30,0));
     show('dizzyEyes',dizzyOn);
     if(dizzyOn){
       move('dizzyL',translate(-30,0)+rotate(t*260*motion));
       move('dizzyR',translate(30,0)+rotate(-t*260*motion));
     }
-    show('squeezeEyes',squeezeEyes&&!dizzyOn);
-    const useClosed=!dizzyOn&&!squeezeEyes&&(smile||sleepy||meltOn);
-    const useOpen=!dizzyOn&&!squeezeEyes&&!useClosed;
+    show('shockEyes',shockOn&&!dizzyOn);
+    show('starEyes',starEye&&!dizzyOn&&!shockOn);
+    show('squeezeEyes',squeezeEyes&&!dizzyOn&&!shockOn&&!starEye);
+    const useClosed=!dizzyOn&&!shockOn&&!starEye&&!squeezeEyes&&(smile||sleepy||meltOn);
+    const useOpen=!dizzyOn&&!shockOn&&!starEye&&!squeezeEyes&&!useClosed;
     show('eyes',useOpen);show('closed',useClosed);
     if(useOpen){
-      $('eyes').firstElementChild.style.display=wink&&ear<0?'none':'';
-      $('eyes').lastElementChild.style.display=wink&&ear>0?'none':'';
+      $('eyes').firstElementChild.style.display=wink&&winkEar<0?'none':'';
+      $('eyes').lastElementChild.style.display=wink&&winkEar>0?'none':'';
       $('eyes').firstElementChild.setAttribute('rx',surprised?7.6:6.3);
       $('eyes').firstElementChild.setAttribute('ry',surprised?8.2:6.8-blink*5.2);
       $('eyes').lastElementChild.setAttribute('rx',surprised?7.6:6.3);
@@ -583,11 +801,21 @@ function render(t){
       $('closed').setAttribute('d',smile?'M-37 1q7 -11 14 0M23 1q7 -11 14 0':'M-37 0q7 6 14 0M23 0q7 6 14 0');
     }
 
-    const useDizzyM=dizzyOn, useYawnM=!useDizzyM&&yawn>.15, usePout=!useDizzyM&&!useYawnM&&puff>.2;
-    const useCheekM=!useDizzyM&&!useYawnM&&!usePout&&cheeks>.25;
-    const useOvalM=!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&(sleepy||eating||surprised);
-    const useGrin=!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&!useOvalM&&!meltOn&&smile;
-    const useSmallM=!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&!useOvalM&&!useGrin;
+    const useShockM=shockOn, useSingM=!useShockM&&sing>.2, useDizzyM=!useShockM&&!useSingM&&dizzyOn;
+    const useYawnM=!useShockM&&!useSingM&&!useDizzyM&&yawn>.15;
+    const usePout=!useShockM&&!useSingM&&!useDizzyM&&!useYawnM&&puff>.2;
+    const useCheekM=!useShockM&&!useSingM&&!useDizzyM&&!useYawnM&&!usePout&&cheeks>.25;
+    const useOvalM=!useShockM&&!useSingM&&!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&(sleepy||eating||surprised);
+    const useGrin=!useShockM&&!useSingM&&!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&!useOvalM&&!meltOn&&smile;
+    const useSmallM=!useShockM&&!useSingM&&!useDizzyM&&!useYawnM&&!usePout&&!useCheekM&&!useOvalM&&!useGrin;
+    show('shockMouth',useShockM);
+    show('singMouth',useSingM);
+    if(useSingM){
+      const sOpen=abs(sin(age*11))*motion;
+      $('singOuter').setAttribute('rx',5.2+sOpen*2.2);
+      $('singOuter').setAttribute('ry',4.6+sOpen*4.4);
+      $('singTongue').setAttribute('cy',14+sOpen*1.2);
+    }
     show('dizzyMouth',useDizzyM);
     show('yawnMouth',useYawnM);
     if(useYawnM){
@@ -714,6 +942,130 @@ function render(t){
       const dx=(i%2?1:-1)*(i<2?36:22),dy=i<2?11:32;
       bit.setAttribute('transform',translate(108+crumb*dx,158+crumb*dy-13*sin(PI*crumb))+' scale('+(1-crumb)+')');
     });
+  }
+  // 1-2. 跳舞 / 唱歌音符
+  show('musicNotes',dance>0||sing>0);
+  if(dance>0||sing>0){
+    const cnt=sing>0?4:3;
+    noteNodes.forEach((n,i)=>{
+      if(i>=cnt){ n.style.display='none'; return; }
+      n.style.display='';
+      const np=sing>0?(age*.9+i*.25)%1:(age*1.1+i*.33)%1;
+      const nx=sing>0?(162+np*42+sin(np*8+i)*7):(i%2===0?34:186)+sin(np*6+i)*10;
+      const ny=sing>0?(122-np*84):(108-np*62);
+      const sc=sing>0?(.78+.24*np):(.85+.2*sin(age*8+i));
+      n.style.opacity=(sing>0?sing:dance)*sin(np*PI);
+      n.setAttribute('transform',translate(nx,ny)+' scale('+sc+')');
+    });
+  }
+  // 3. 栗子魔法
+  show('magicFx',isMagic);
+  if(isMagic){
+    const ring=$('magicRing');
+    ring.style.display=(magicCast>0||magicBurst>0)?'':'none';
+    ring.setAttribute('cy',magicBurst>0?46:54);
+    ring.setAttribute('rx',magicBurst>0?44:(34+5*motion*sin(age*18)));
+    ring.setAttribute('ry',magicBurst>0?11:9);
+    ring.setAttribute('stroke',magicBurst>0?'#ffc857':'#b47bff');
+    ring.style.opacity=magicBurst>0?magicBurst:magicCast*.85;
+    show('magicStars',magicBurst>0);
+    show('magicNut',magicBurst>0);
+    if(magicBurst>0){
+      opacity('magicStars',magicBurst);
+      magicStarNodes.forEach((st,i)=>{
+        const ang=age*3.8*motion+i*(PI/3);
+        st.setAttribute('transform',translate(108+cos(ang)*(44+8*sin(age*7)),68+sin(ang)*28)+' scale('+(.55+.2*sin(age*10+i))+')');
+      });
+      opacity('magicNut',magicBurst);
+      move('magicNut',translate(108,42+4*motion*sin(age*6))+' scale('+(magicBurst*.95)+')');
+    }
+  }
+  // 4. 忍术烟雾
+  const smoke1=isNinja&&age>.25&&age<.85, smoke2=isNinja&&age>1.45&&age<2.05;
+  show('ninjaSmoke',smoke1||smoke2);
+  if(smoke1||smoke2){
+    const sk=smoke1?clamp((age-.25)/.6):clamp((age-1.45)/.6);
+    const cx=smoke1?108:134, cy=152-sk*12, r=(smoke1?22:20)+sk*21;
+    opacity('ninjaSmoke',sin(sk*PI));
+    $('nsM').setAttribute('cx',cx); $('nsM').setAttribute('cy',cy); $('nsM').setAttribute('rx',r); $('nsM').setAttribute('ry',r*.85);
+    $('nsL').setAttribute('cx',cx-r*.65); $('nsL').setAttribute('cy',cy+r*.18); $('nsL').setAttribute('rx',r*.68); $('nsL').setAttribute('ry',r*.58);
+    $('nsR').setAttribute('cx',cx+r*.65); $('nsR').setAttribute('cy',cy+r*.15); $('nsR').setAttribute('rx',r*.66); $('nsR').setAttribute('ry',r*.56);
+  }
+  // 5. 气球漂浮
+  show('balloonFx',flt>.02);
+  if(flt>.02){
+    const bx0=108+shiftX, by0=76+shiftY, balX=bx0+8*motion*sin(age*3.1), balY=by0-46;
+    opacity('balloonFx',flt);
+    $('balStr').setAttribute('x1',bx0); $('balStr').setAttribute('y1',by0);
+    $('balStr').setAttribute('x2',balX); $('balStr').setAttribute('y2',balY+18);
+    $('balBody').setAttribute('cx',balX); $('balBody').setAttribute('cy',balY);
+    $('balShine').setAttribute('cx',balX-5); $('balShine').setAttribute('cy',balY-6);
+    $('balKnot').setAttribute('d','M'+(balX-3)+' '+(balY+20)+' l3 -3 l3 3Z');
+  }
+  // 6. 旋风空翻速度弧线
+  show('spinWind',isSpin&&age>=.24&&age<=1.29);
+  if(isSpin&&age>=.24&&age<=1.29){
+    opacity('spinWind',sin(spinProg*PI)*.85);
+    move('spinWind',translate(108,152-39*jump)+rotate(age*520*motion));
+  }
+  // 7. 躲猫猫放射线
+  show('peekRays',peekPop>.05);
+  if(peekPop>.05){
+    opacity('peekRays',peekPop);
+    peekRayNodes.forEach((l,i)=>{
+      const ang=i*(PI/4)+.2, r1=68+peekPop*8, r2=84+peekPop*14;
+      l.setAttribute('x1',108+cos(ang)*r1); l.setAttribute('y1',128+sin(ang)*r1);
+      l.setAttribute('x2',108+cos(ang)*r2); l.setAttribute('y2',128+sin(ang)*r2);
+    });
+  }
+  // 8. 灵魂出窍
+  show('shockFx',shock>.05);
+  if(shock>.05){
+    opacity('shockFx',shock);
+    move('shockBang',translate(184,58+3*motion*sin(age*24)));
+    const gp=clamp(age/1.8);
+    opacity('shockGhost',.78*(1-gp*.35));
+    move('shockGhost',translate(114+10*motion*sin(age*5),78-gp*48)+' scale(.88)');
+  }
+  // 9. 喝奶茶
+  show('teaFx',tea>.05);
+  if(tea>.05){
+    opacity('teaFx',tea);
+    move('teaFx',translate(152,182+2*motion*sin(age*3.2)));
+    const tp=(age*1.1)%1;
+    opacity('teaSteam',sin(tp*PI));
+    move('teaSteam',translate(-6,-24-tp*18));
+  }
+  // 10. 看书
+  show('bookFx',reading>.05);
+  if(reading>.05) opacity('bookFx',reading);
+  // 11. 加冕皇冠
+  show('crownFx',crown>.05);
+  if(crown>.05){
+    const drop=(1-ease(age/.35))*34;
+    opacity('crownFx',crown);
+    move('crownFx',translate(108+shiftX,62-drop+3*motion*sin(age*4))+rotate(-4+3*motion*sin(age*3.2)));
+    move('crownStar',translate(32,-12)+' scale('+(.55+.18*motion*sin(age*10))+')');
+  }
+  // 12. 烟花许愿
+  show('fireworksFx',isFirework);
+  if(isFirework){
+    const fx=[54,114,178], fy=[56,36,58], fd=[0,.42,.82];
+    for(let b=0;b<3;b++){
+      const bp=clamp((age-fd[b])/1.15);
+      const rad=8+ease(bp)*34, fa=1-ease((bp-.55)/.45);
+      for(let i=0;i<8;i++){
+        const l=fwLines[b*8+i];
+        if(bp<=0||bp>=1){ l.style.display='none'; continue; }
+        l.style.display='';
+        l.style.opacity=fa;
+        const ang=i*(PI/4)+b*.35;
+        l.setAttribute('x1',fx[b]+cos(ang)*(rad*.45));
+        l.setAttribute('y1',fy[b]+sin(ang)*(rad*.45)+bp*bp*12);
+        l.setAttribute('x2',fx[b]+cos(ang)*rad);
+        l.setAttribute('y2',fy[b]+sin(ang)*rad+bp*bp*16);
+      }
+    }
   }
 }
 function animate(){
